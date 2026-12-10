@@ -7,7 +7,7 @@
 ## 1. How It Works
 
 ```text
-AI Coding Agent (Claude Code / Cursor / Windsurf / Antigravity)
+AI Coding Agent (Antigravity / Claude Code / Cursor / Windsurf / Codex)
    │  MCP JSON-RPC over stdin/stdout
    ▼
 Relay-MCP (node dist/index.js)
@@ -33,31 +33,50 @@ Relay Server (http://localhost:3045)
 
 ---
 
-## 3. Connecting to MCP Clients
+## 3. Client-by-Client Setup Guides
 
-### Claude Code (CLI)
+### 3.1 Antigravity
+
+1. Open **`~/.gemini/antigravity/mcp_config.json`** (on Windows: `%USERPROFILE%\.gemini\antigravity\mcp_config.json`) or open **MCP Servers** in Antigravity Settings.
+2. Add the `relay` server under `mcpServers`:
+   ```json
+   {
+     "mcpServers": {
+       "relay": {
+         "command": "node",
+         "args": ["D:/repositories/Relay-MCP/dist/index.js"],
+         "env": {
+           "RELAY_URL": "http://localhost:3045",
+           "RELAY_API_KEY": "",
+           "RELAY_AGENT": "Antigravity",
+           "RELAY_CHANNEL": "general"
+         }
+       }
+     }
+   }
+   ```
+3. **Verify:** Start a new Antigravity conversation and ask: *"Run `relay_health` to check my Relay connection."*
+4. **Optional Rule (`AGENTS.md` or global rule):**
+   ```text
+   Before and after each meaningful step, call `relay_step_start` and `relay_step_finish`
+   with `agent: "Antigravity"` and a short `channel` slug for the current task.
+   Use `relay_note` for file locks and `relay_waiting_user` if you need my approval.
+   ```
+
+---
+
+### 3.2 Claude Code
+
+**Option A — CLI (`claude mcp add`):**
 ```bash
-claude mcp add relay-mcp -- node D:/repositories/Relay-MCP/dist/index.js
-```
-Or with custom environment variables in `.mcp.json` / `~/.claude.json`:
-```json
-{
-  "mcpServers": {
-    "relay": {
-      "command": "node",
-      "args": ["D:/repositories/Relay-MCP/dist/index.js"],
-      "env": {
-        "RELAY_URL": "http://localhost:3045",
-        "RELAY_AGENT": "Claude Code",
-        "RELAY_CHANNEL": "feature-work"
-      }
-    }
-  }
-}
+claude mcp add relay \
+  -e RELAY_URL=http://localhost:3045 \
+  -e RELAY_AGENT="Claude Code" \
+  -e RELAY_CHANNEL=feature-work \
+  -- node D:/repositories/Relay-MCP/dist/index.js
 ```
 
-### Cursor / Windsurf / Antigravity
-Add the server entry to your client's `mcpServers` JSON configuration:
+**Option B — Project `.mcp.json` or `~/.claude.json`:**
 ```json
 {
   "mcpServers": {
@@ -67,13 +86,89 @@ Add the server entry to your client's `mcpServers` JSON configuration:
       "env": {
         "RELAY_URL": "http://localhost:3045",
         "RELAY_API_KEY": "",
-        "RELAY_AGENT": "Cursor",
-        "RELAY_CHANNEL": "general"
+        "RELAY_AGENT": "Claude Code",
+        "RELAY_CHANNEL": "feature-work"
       }
     }
   }
 }
 ```
+* **Verify:** Run `claude mcp list` or `/mcp` inside Claude Code and confirm `relay` shows as connected with 6 tools.
+* **Optional `CLAUDE.md` instruction:**
+  ```text
+  Stream task progress to Relay using `relay_step_start`, `relay_step_finish`, and `relay_note`.
+  Set `channel` to the current feature slug and `milestone: true` on final verification.
+  ```
+
+---
+
+### 3.3 Cursor
+
+1. Open **Cursor Settings → Features → MCP**, or edit `.cursor/mcp.json` (project-level) or `~/.cursor/mcp.json` (global):
+   ```json
+   {
+     "mcpServers": {
+       "relay": {
+         "command": "node",
+         "args": ["D:/repositories/Relay-MCP/dist/index.js"],
+         "env": {
+           "RELAY_URL": "http://localhost:3045",
+           "RELAY_API_KEY": "",
+           "RELAY_AGENT": "Cursor",
+           "RELAY_CHANNEL": "general"
+         }
+       }
+     }
+   }
+   ```
+2. Click the refresh icon in Cursor's MCP panel and confirm the green indicator and 6 `relay_*` tools appear.
+3. **Optional `.cursor/rules/relay.mdc`:**
+   ```text
+   Always report step start (`relay_step_start`) and completion (`relay_step_finish`)
+   to Relay with `agent: "Cursor"` and the current task's `channel`.
+   ```
+
+---
+
+### 3.4 Windsurf
+
+1. Open **`~/.codeium/windsurf/mcp_config.json`** (or **Cascade → MCP Servers → Configure**).
+2. Add the `relay` server:
+   ```json
+   {
+     "mcpServers": {
+       "relay": {
+         "command": "node",
+         "args": ["D:/repositories/Relay-MCP/dist/index.js"],
+         "env": {
+           "RELAY_URL": "http://localhost:3045",
+           "RELAY_API_KEY": "",
+           "RELAY_AGENT": "Windsurf",
+           "RELAY_CHANNEL": "general"
+         }
+       }
+     }
+   }
+   ```
+3. Refresh the MCP server list in Cascade and verify `relay_health` succeeds.
+4. **Optional `.windsurfrules`:** Add the same `relay_step_start` / `relay_step_finish` instruction used above.
+
+---
+
+### 3.5 Codex CLI
+
+1. Edit **`~/.codex/config.toml`**:
+   ```toml
+   [mcp_servers.relay]
+   command = "node"
+   args = ["D:/repositories/Relay-MCP/dist/index.js"]
+
+   [mcp_servers.relay.env]
+   RELAY_URL = "http://localhost:3045"
+   RELAY_AGENT = "Codex"
+   RELAY_CHANNEL = "general"
+   ```
+2. Start Codex CLI and ask it to call `relay_health` to confirm connectivity.
 
 ---
 
@@ -146,3 +241,4 @@ Add the server entry to your client's `mcpServers` JSON configuration:
 * **`Relay POST /api/posts failed (401)`** — Your Relay server has an API key enabled. Set `RELAY_API_KEY` in the MCP `env` block.
 * **`fetch failed` / `ECONNREFUSED`** — Ensure your Relay server is running and `RELAY_URL` matches its host/port.
 * **No output in terminal on `npm run dev`** — Expected for MCP `stdio` servers; `stderr` prints the ready banner while `stdout` is reserved for JSON-RPC frames.
+* **Tools not showing up in client** — Confirm you ran `npm run build` so `dist/index.js` exists, and use forward slashes (`D:/repositories/Relay-MCP/dist/index.js`) in JSON configs on Windows.
