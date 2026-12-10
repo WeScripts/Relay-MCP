@@ -17,6 +17,7 @@ export interface BuildPostInput {
   refs?: StepRefs | null;
   metrics?: StepMetrics;
   idempotency_key?: string;
+  url?: string;
 }
 
 export function normalizeSlug(value: string | undefined, fallback: string): string {
@@ -51,6 +52,21 @@ export class RelayClient {
     if (json) out['Content-Type'] = 'application/json';
     if (this.apiKey) out['Authorization'] = `Bearer ${this.apiKey}`;
     return out;
+  }
+
+  private resolveBaseUrl(url?: string): string {
+    const trimmed = url?.trim();
+    if (!trimmed) return this.baseUrl;
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      throw new Error(`Invalid Relay URL: "${trimmed}"`);
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error(`Unsupported Relay URL protocol "${parsed.protocol}" (expected http: or https:)`);
+    }
+    return trimmed.replace(/\/+$/, '');
   }
 
   buildPayload(input: BuildPostInput): RelayPostPayload {
@@ -98,7 +114,8 @@ export class RelayClient {
 
   async postStep(input: BuildPostInput): Promise<unknown> {
     const payload = this.buildPayload(input);
-    const res = await this.fetchImpl(`${this.baseUrl}/api/posts`, {
+    const base = this.resolveBaseUrl(input.url);
+    const res = await this.fetchImpl(`${base}/api/posts`, {
       method: 'POST',
       headers: this.headers(true),
       body: JSON.stringify(payload),
@@ -117,6 +134,7 @@ export class RelayClient {
     channel?: string;
     status?: string;
     limit?: number;
+    url?: string;
   } = {}): Promise<unknown> {
     const params = new URLSearchParams();
     if (query.agent) params.set('agent', query.agent);
@@ -125,7 +143,8 @@ export class RelayClient {
     if (query.limit) params.set('limit', String(query.limit));
 
     const qs = params.toString();
-    const url = `${this.baseUrl}/api/posts${qs ? `?${qs}` : ''}`;
+    const base = this.resolveBaseUrl(query.url);
+    const url = `${base}/api/posts${qs ? `?${qs}` : ''}`;
     const res = await this.fetchImpl(url, {
       method: 'GET',
       headers: this.headers(false),
@@ -139,8 +158,9 @@ export class RelayClient {
     return res.json();
   }
 
-  async health(): Promise<unknown> {
-    const res = await this.fetchImpl(`${this.baseUrl}/api/health`, {
+  async health(url?: string): Promise<unknown> {
+    const base = this.resolveBaseUrl(url);
+    const res = await this.fetchImpl(`${base}/api/health`, {
       method: 'GET',
       headers: this.headers(false),
     });

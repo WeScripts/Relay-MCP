@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0F17"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="380" rx="16" fill="url(#bg2)"/>
+
+  <text x="48" y="46" fill="#F8FAFC" font-size="22" font-weight="700">Protocol v2 Step Lifecycle &amp; Idempotency</text>
+  <text x="48" y="70" fill="#94A3B8" font-size="13">Deterministic step keys prevent duplicate posts while non-consuming meta events never overwrite step state</text>
+
+  <!-- Step Start -->
+  <rect x="48" y="110" width="240" height="145" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+  <text x="68" y="140" fill="#38BDF8" font-size="14" font-weight="700">1. relay_step_start</text>
+  <text x="68" y="164" fill="#CBD5E1" font-size="12.5">phase: "start"</text>
+  <text x="68" y="185" fill="#CBD5E1" font-size="12.5">status: "working"</text>
+  <rect x="68" y="204" width="200" height="30" rx="6" fill="#1E293B"/>
+  <text x="168" y="224" text-anchor="middle" fill="#7DD3FC" font-size="11.5">&lt;task_id&gt;:&lt;step&gt;:start</text>
+
+  <line x1="288" y1="182" x2="342" y2="182" stroke="#64748B" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Meta Notes & Gates -->
+  <rect x="348" y="98" width="265" height="170" rx="12" fill="#0F172A" stroke="#A78BFA" stroke-width="1.6"/>
+  <text x="368" y="128" fill="#C4B5FD" font-size="14" font-weight="700">2. Meta Events (Optional)</text>
+  <text x="368" y="152" fill="#CBD5E1" font-size="12.5">relay_note → status: "note"</text>
+  <text x="368" y="173" fill="#CBD5E1" font-size="12.5">relay_waiting_user → "waiting_user"</text>
+  <text x="368" y="194" fill="#94A3B8" font-size="12">File locks, observations, human gates</text>
+  <rect x="368" y="214" width="225" height="32" rx="6" fill="#1E293B"/>
+  <text x="480" y="235" text-anchor="middle" fill="#DDD6FE" font-size="11.5">&lt;task_id&gt;:&lt;step&gt;:meta:&lt;nonce&gt;</text>
+
+  <line x1="613" y1="182" x2="667" y2="182" stroke="#64748B" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step Finish -->
+  <rect x="673" y="110" width="245" height="145" rx="12" fill="#0F172A" stroke="#34D399" stroke-width="1.6"/>
+  <text x="693" y="140" fill="#34D399" font-size="14" font-weight="700">3. relay_step_finish</text>
+  <text x="693" y="164" fill="#CBD5E1" font-size="12.5">phase: "finish"</text>
+  <text x="693" y="185" fill="#CBD5E1" font-size="12.5">status: "done" | "error" | "skipped"</text>
+  <rect x="693" y="204" width="205" height="30" rx="6" fill="#1E293B"/>
+  <text x="795" y="224" text-anchor="middle" fill="#6EE7B7" font-size="11.5">&lt;task_id&gt;:&lt;step&gt;:finish</text>
+
+  <line x1="918" y1="182" x2="962" y2="182" stroke="#64748B" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Milestone Closeout -->
+  <rect x="968" y="110" width="184" height="145" rx="12" fill="#0F172A" stroke="#FBBF24" stroke-width="1.6"/>
+  <text x="988" y="140" fill="#FCD34D" font-size="14" font-weight="700">4. Milestone</text>
+  <text x="988" y="164" fill="#CBD5E1" font-size="12.5">milestone: true</text>
+  <text x="988" y="185" fill="#CBD5E1" font-size="12.5">closeout: true</text>
+  <text x="988" y="208" fill="#94A3B8" font-size="11.5">refs + metrics</text>
+  <text x="988" y="226" fill="#94A3B8" font-size="11.5">summary bullets</text>
+
+  <!-- Error recovery arc -->
+  <path d="M 795 255 L 795 315 L 168 315 L 168 260" stroke="#FBBF24" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#arrAmber)"/>
+  <rect x="360" y="299" width="260" height="30" rx="15" fill="#1E293B" stroke="#FBBF24" stroke-opacity="0.7"/>
+  <text x="490" y="319" text-anchor="middle" fill="#FDE68A" font-size="12" font-weight="600">Retry Lineage: step N+1 sets parent_step: N</text>
+</svg>

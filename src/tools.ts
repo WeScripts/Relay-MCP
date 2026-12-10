@@ -19,6 +19,14 @@ const metricsSchema = z
   })
   .optional();
 
+const urlSchema = z
+  .string()
+  .url()
+  .optional()
+  .describe(
+    'Optional Relay/Dispatch server URL override (e.g. "http://localhost:3040"). Defaults to RELAY_URL (http://localhost:3045).'
+  );
+
 function formatResult(data: unknown) {
   return {
     content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
@@ -48,6 +56,7 @@ export function registerRelayTools(server: McpServer, client: RelayClient): void
       refs: refsSchema,
       metrics: metricsSchema,
       idempotency_key: z.string().optional(),
+      url: urlSchema,
     },
     async (args) => {
       try {
@@ -83,6 +92,7 @@ export function registerRelayTools(server: McpServer, client: RelayClient): void
       refs: refsSchema,
       metrics: metricsSchema,
       idempotency_key: z.string().optional(),
+      url: urlSchema,
     },
     async (args) => {
       try {
@@ -109,6 +119,7 @@ export function registerRelayTools(server: McpServer, client: RelayClient): void
       text: z.string().min(1).describe('Note text (e.g. "[Coder] Locks: src/index.ts")'),
       refs: refsSchema,
       idempotency_key: z.string().optional(),
+      url: urlSchema,
     },
     async (args) => {
       try {
@@ -140,6 +151,7 @@ export function registerRelayTools(server: McpServer, client: RelayClient): void
       error: z.string().nullable().optional(),
       refs: refsSchema,
       idempotency_key: z.string().optional(),
+      url: urlSchema,
     },
     async (args) => {
       try {
@@ -164,6 +176,7 @@ export function registerRelayTools(server: McpServer, client: RelayClient): void
       channel: z.string().optional(),
       status: z.string().optional(),
       limit: z.number().int().min(1).max(100).default(20),
+      url: urlSchema,
     },
     async (args) => {
       try {
@@ -178,10 +191,12 @@ export function registerRelayTools(server: McpServer, client: RelayClient): void
   server.tool(
     'relay_health',
     'Check connectivity and status of the configured Relay server.',
-    {},
-    async () => {
+    {
+      url: urlSchema,
+    },
+    async (args) => {
       try {
-        const res = await client.health();
+        const res = await client.health(args.url);
         return formatResult(res);
       } catch (err) {
         return formatError(err);

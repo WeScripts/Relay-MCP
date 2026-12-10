@@ -72,4 +72,40 @@ describe('RelayClient', () => {
     const [url] = (fetchMock as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
     expect(url).toBe('http://localhost:3045/api/posts?channel=ui&limit=10');
   });
+
+  it('supports per-call url overrides and rejects invalid URLs', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true }),
+    }) as unknown as typeof fetch;
+
+    const client = new RelayClient(
+      {
+        baseUrl: 'http://localhost:3045',
+        defaultAgent: 'Antigravity',
+        defaultChannel: 'general',
+        schemaVersion: 2,
+      },
+      fetchMock
+    );
+
+    await client.postStep({
+      phase: 'start',
+      status: 'working',
+      step: 1,
+      text: '[Coder] Testing override',
+      url: 'http://localhost:3040/',
+    });
+    await client.getPosts({ limit: 5, url: 'http://localhost:3040' });
+    await client.health('http://localhost:3040');
+
+    const calls = (fetchMock as unknown as ReturnType<typeof vi.fn>).mock.calls;
+    expect(calls[0][0]).toBe('http://localhost:3040/api/posts');
+    expect(calls[1][0]).toBe('http://localhost:3040/api/posts?limit=5');
+    expect(calls[2][0]).toBe('http://localhost:3040/api/health');
+
+    await expect(client.health('ftp://localhost:3040')).rejects.toThrow('Unsupported Relay URL protocol');
+    await expect(client.health('not-a-url')).rejects.toThrow('Invalid Relay URL');
+  });
 });

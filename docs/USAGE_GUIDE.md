@@ -234,6 +234,8 @@ claude mcp add relay \
 | `relay_get_feed` | — | — | Query `GET /api/posts` by `agent`, `channel`, `status`, `limit` |
 | `relay_health` | — | — | Check `GET /api/health` on the configured `RELAY_URL` |
 
+> **Per-call `url` override:** All 6 tools accept an optional `url` parameter (e.g. `"http://localhost:3040"`) to route a single call to a different Relay or Dispatch server without restarting the MCP process. Only `http:` and `https:` URLs are permitted.
+
 ---
 
 ## 7. Troubleshooting

@@ -3,6 +3,17 @@
   "version": "1.0.0",
   "description": "Native MCP server bridge for Relay AI agent step journaling and real-time progress streaming.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WeScripts/Relay-MCP.git"
+  },
+  "homepage": "https://github.com/WeScripts/Relay-MCP#readme",
+  "bugs": {
+    "url": "https://github.com/WeScripts/Relay-MCP/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "type": "module",
   "bin": {
     "relay-mcp": "./dist/index.js"
