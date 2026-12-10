@@ -177,6 +177,7 @@ Relay-MCP/
 
 - **[Relay](https://github.com/WeScripts/Relay)** — Real-time AI step journal, SSE stream, and velocity monitor.
 - **[Checkpoint](https://github.com/WeScripts/Checkpoint)** — Two-way human-in-the-loop approval and gate inbox for AI coding agents.
+- **[TokenLedger](https://github.com/WeScripts/TokenLedger)** — Local transparent LLM cost, context-window, and `$/hour` burn-rate proxy with optional Relay auto-reporting.
 - Read the [Usage Guide](docs/USAGE_GUIDE.md) for full client setups, workflow examples, and troubleshooting.
 - Read [Architecture](docs/ARCHITECTURE.md) for module responsibilities and Protocol v2 mapping details.
 - See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and PR conventions.
