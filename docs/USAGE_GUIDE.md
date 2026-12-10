@@ -37,7 +37,7 @@ Relay Server (http://localhost:3045)
 
 ### 3.1 Antigravity
 
-1. Open **`~/.gemini/antigravity/mcp_config.json`** (on Windows: `%USERPROFILE%\.gemini\antigravity\mcp_config.json`) or open **MCP Servers** in Antigravity Settings.
+1. Open **`~/.gemini/config/mcp_config.json`** (on Windows: `%USERPROFILE%\.gemini\config\mcp_config.json`) or open **Additional Options (...) → MCP Servers** in Antigravity.
 2. Add the `relay` server under `mcpServers`:
    ```json
    {
