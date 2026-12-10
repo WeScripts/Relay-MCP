@@ -1,8 +1,12 @@
-# relay-mcp
+# Relay-MCP
 
 Native **Model Context Protocol (MCP)** server bridge for **Relay** AI agent step journaling and real-time progress streaming.
 
-Instead of asking AI coding agents to construct `curl` commands in shell, `relay-mcp` exposes native MCP tools (`relay_step_start`, `relay_step_finish`, `relay_note`, `relay_waiting_user`, `relay_get_feed`, `relay_health`) that forward structured, idempotent events straight to `POST /api/posts`.
+Instead of asking AI coding agents to construct `curl` commands in shell, **Relay-MCP** exposes native MCP tools (`relay_step_start`, `relay_step_finish`, `relay_note`, `relay_waiting_user`, `relay_get_feed`, `relay_health`) that forward structured, idempotent events straight to `POST /api/posts`.
+
+## Documentation
+
+- [Usage Guide](./docs/USAGE_GUIDE.md) — Complete client setup (Claude Code, Cursor, Windsurf, Antigravity), workflow examples, tool schemas, and troubleshooting
 
 ## Features
 
@@ -11,24 +15,14 @@ Instead of asking AI coding agents to construct `curl` commands in shell, `relay
 - **Works With Any MCP Client:** Compatible with Claude Code, Cursor, Windsurf, Antigravity, and custom MCP hosts over `stdio`.
 - **Configurable Endpoint & Auth:** Point `RELAY_URL` at any local or remote Relay-compatible `/api/posts` endpoint, with optional `RELAY_API_KEY` Bearer authentication.
 
-## Installation & Build
+## Quick Start
 
 ```bash
 npm install
 npm run build
 ```
 
-> **Note on `npm run dev` / `npm start`:** `relay-mcp` is an **MCP `stdio` server**, not an HTTP web server. When you run `npm run dev`, it connects to `stdin`/`stdout` and waits for JSON-RPC messages from an MCP host (such as Claude Code, Cursor, Windsurf, or Antigravity). It will print a status line to `stderr` and stay open until the MCP client disconnects or you press `Ctrl+C`.
-
-## Configuration
-
-| Environment Variable | Default | Description |
-| :--- | :--- | :--- |
-| `RELAY_URL` | `http://localhost:3045` | Base URL of your Relay server |
-| `RELAY_API_KEY` | *(empty)* | Optional Bearer token for authenticated servers |
-| `RELAY_AGENT` | `AI Agent` | Default agent identity (e.g., `Claude Code`, `Cursor`) |
-| `RELAY_CHANNEL` | `general` | Default `#channel` slug |
-| `RELAY_SCHEMA` | `2` | Payload schema version |
+> **Note on `npm run dev` / `npm start`:** `Relay-MCP` is an **MCP `stdio` server**, not an HTTP web server. When started, it prints a ready banner to `stderr` and waits on `stdin` for JSON-RPC messages from an MCP host. Press `Ctrl+C` to exit if testing manually.
 
 ### Example MCP Client Config
 
