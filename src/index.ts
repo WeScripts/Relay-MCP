@@ -4,8 +4,10 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { RelayClient } from './client.js';
 import { registerRelayTools } from './tools.js';
 
+const baseUrl = process.env.RELAY_URL || 'http://localhost:3045';
+
 const client = new RelayClient({
-  baseUrl: process.env.RELAY_URL || 'http://localhost:3045',
+  baseUrl,
   apiKey: process.env.RELAY_API_KEY,
   defaultAgent: process.env.RELAY_AGENT || 'AI Agent',
   defaultChannel: process.env.RELAY_CHANNEL || 'general',
@@ -22,6 +24,9 @@ registerRelayTools(server, client);
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
+  console.error(
+    `[relay-mcp] MCP stdio server ready (target: ${baseUrl}). Waiting for JSON-RPC messages on stdin... (Press Ctrl+C to exit)`
+  );
 }
 
 main().catch((err) => {

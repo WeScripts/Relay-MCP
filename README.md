@@ -18,6 +18,8 @@ npm install
 npm run build
 ```
 
+> **Note on `npm run dev` / `npm start`:** `relay-mcp` is an **MCP `stdio` server**, not an HTTP web server. When you run `npm run dev`, it connects to `stdin`/`stdout` and waits for JSON-RPC messages from an MCP host (such as Claude Code, Cursor, Windsurf, or Antigravity). It will print a status line to `stderr` and stay open until the MCP client disconnects or you press `Ctrl+C`.
+
 ## Configuration
 
 | Environment Variable | Default | Description |
@@ -35,7 +37,7 @@ npm run build
   "mcpServers": {
     "relay": {
       "command": "node",
-      "args": ["D:/repositories/relay-mcp/dist/index.js"],
+      "args": ["D:/repositories/Relay-MCP/dist/index.js"],
       "env": {
         "RELAY_URL": "http://localhost:3045",
         "RELAY_AGENT": "Claude Code",
