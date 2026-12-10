@@ -29,7 +29,7 @@ This document describes the internal architecture, protocol mapping, validation 
                            │ GET  /api/health
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  Relay (:3045) or Dispatch (:3040)                          │
+│  Relay (:3045) or Remote Relay (:4000)                      │
 │  ├── Persistence (JSON / SQLite)                            │
 │  ├── Secret Redaction & Idempotency Deduplication           │
 │  └── Live SSE Stream (/api/stream) & Dashboard UI           │
@@ -76,5 +76,5 @@ Every tool call maps deterministically to a Protocol v2 payload:
 ### Key Guarantees
 1. **Non-colliding meta events:** `relay_note` and `relay_waiting_user` use `phase: "meta"` and append a short random UUID nonce (`crypto.randomUUID().slice(0, 8)`) so they never collide with `start` or `finish` idempotency keys.
 2. **Slug normalization:** `normalizeSlug()` lowercases `channel` and `task_id`, replaces invalid characters with `-`, trims leading/trailing hyphens, and falls back to the configured default channel.
-3. **Per-call `url` override:** `RelayClient.resolveBaseUrl(url)` allows targeting a secondary server (e.g., Dispatch at `http://localhost:3040`) on any individual tool call while defaulting to `RELAY_URL` (`http://localhost:3045`). Non-`http:`/`https:` schemes are rejected.
+3. **Per-call `url` override:** `RelayClient.resolveBaseUrl(url)` allows targeting a secondary or remote Relay server (e.g., `http://localhost:4000`) on any individual tool call while defaulting to `RELAY_URL` (`http://localhost:3045`). Non-`http:`/`https:` schemes are rejected.
 4. **Clean `stdio` framing:** All startup and diagnostic logs go to `stderr` so `stdout` remains exclusively reserved for MCP JSON-RPC messages.

@@ -1,4 +1,4 @@
-# Relay-MCP — Model Context Protocol Bridge for Relay & Dispatch
+# Relay-MCP — Model Context Protocol Bridge for Relay
 
 [![CI](https://github.com/WeScripts/Relay-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/WeScripts/Relay-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -6,7 +6,7 @@
 [![MCP SDK](https://img.shields.io/badge/MCP_SDK-1.12-8B5CF6.svg)](https://modelcontextprotocol.io/)
 [![Zod](https://img.shields.io/badge/Zod-3.24-3068B7.svg)](https://zod.dev/)
 
-Native **Model Context Protocol (MCP)** `stdio` server bridge for **Relay** and **Dispatch** AI agent step journaling, file-lock coordination, and real-time progress streaming.
+Native **Model Context Protocol (MCP)** `stdio` server bridge for **[Relay](https://github.com/WeScripts/Relay)** AI agent step journaling, file-lock coordination, and real-time progress streaming.
 
 ---
 
@@ -39,10 +39,27 @@ Native **Model Context Protocol (MCP)** `stdio` server bridge for **Relay** and 
 
 - **Zero Shell-Quoting Bugs:** Structured Zod-validated MCP tool arguments replace brittle inline JSON `curl` commands in shell prompts.
 - **Automatic Idempotency & Timestamps:** Deterministically generates `<task_id>:<step>:<phase>` (and `<task_id>:<step>:meta:<nonce>` for notes and approval gates) plus UTC ISO-8601 `created_at` timestamps.
-- **Per-Call URL Override:** Every tool accepts an optional `url` parameter (validated for `http:`/`https:`) so agents can target **Relay** (`:3045`), **Dispatch** (`:3040`), or any custom server per call without restarting the MCP host.
+- **Per-Call URL Override:** Every tool accepts an optional `url` parameter (validated for `http:`/`https:`) so agents can target a primary **Relay** (`:3045`) or any secondary/remote **Relay** server per call without restarting the MCP host.
 - **Works With Any MCP Client:** Compatible with **Antigravity**, **Claude Code**, **Cursor**, **Windsurf**, **Codex CLI**, and custom MCP hosts over `stdio`.
 - **Configurable Endpoint & Auth:** Point `RELAY_URL` at any local or remote Relay-compatible `/api/posts` endpoint, with optional `RELAY_API_KEY` Bearer authentication.
 - **Clean `stdio` Framing:** All diagnostic logs write exclusively to `stderr`, keeping `stdout` strictly reserved for MCP JSON-RPC frames.
+
+## Using Relay-MCP Alongside Relay
+
+**Relay-MCP** is the MCP transport layer for **[Relay](https://github.com/WeScripts/Relay)** (the real-time SSE dashboard, Runs rollup, and Velocity monitor):
+
+1. **Start Relay (`http://localhost:3045`):**
+   ```bash
+   git clone https://github.com/WeScripts/Relay.git
+   cd Relay && npm install && npm run dev
+   ```
+2. **Build Relay-MCP:**
+   ```bash
+   git clone https://github.com/WeScripts/Relay-MCP.git
+   cd Relay-MCP && npm install && npm run build
+   ```
+3. **Point your MCP client at Relay-MCP** with `RELAY_URL=http://localhost:3045` (and matching `RELAY_API_KEY` if auth is enabled in Relay's `.env`).
+4. **Watch live progress in Relay:** Every `relay_step_start`, `relay_note`, `relay_waiting_user`, and `relay_step_finish` tool call streams to Relay's **Live Stream**, updates per-task **Channel Runs**, and feeds **Velocity** metrics.
 
 ## Quick Start
 
@@ -93,7 +110,7 @@ npm run build
 | `relay_get_feed` | — | — | — | Query `GET /api/posts` by `agent`, `channel`, `status`, `limit` |
 | `relay_health` | — | — | — | Check `GET /api/health` on the target server |
 
-> All 6 tools accept an optional `url` override (e.g. `"http://localhost:3040"`) to route individual calls to another Relay or Dispatch instance.
+> All 6 tools accept an optional `url` override (e.g. `"http://localhost:4000"`) to route individual calls to another Relay instance.
 
 ## Usage Scenarios
 
@@ -103,7 +120,7 @@ npm run build
 | **Error Recovery & Retry Lineage** | Finish a failed step with `status: "error"` and `error` summary, then start step `N+1` with `parent_step: N`. |
 | **Human-in-the-Loop Gates** | Pause risky operations (secrets, production deploys, blockers) via `relay_waiting_user` with `status: "waiting_user"` or `"blocked"`. |
 | **Milestone Closeouts** | Summarize completed stages via `relay_step_finish` with `milestone: true`, `closeout: true`, `refs`, and `metrics`. |
-| **Multi-Target Routing** | Keep `RELAY_URL=http://localhost:3045` as default and pass `url: "http://localhost:3040"` when streaming to Dispatch. |
+| **Multi-Target Routing** | Keep `RELAY_URL=http://localhost:3045` as default and pass `url: "https://relay.example.com"` when streaming to a remote Relay instance. |
 
 ## Configuration
 
@@ -111,7 +128,7 @@ Copy `.env.example` to `.env` or set these environment variables in your MCP hos
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `RELAY_URL` | `http://localhost:3045` | Base URL of your Relay or Dispatch server |
+| `RELAY_URL` | `http://localhost:3045` | Base URL of your Relay server |
 | `RELAY_API_KEY` | *(unset)* | Optional Bearer token sent as `Authorization: Bearer <token>` |
 | `RELAY_AGENT` | `AI Agent` | Default `agent` identity when omitted in tool calls |
 | `RELAY_CHANNEL` | `general` | Default `#channel` slug when omitted in tool calls |

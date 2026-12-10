@@ -16,4 +16,4 @@ A clear and concise description of what happened.
 ## Environment
 - OS:
 - Node.js version:
-- Relay / Dispatch server version:
+- Relay server version:

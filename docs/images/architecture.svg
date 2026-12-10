@@ -112,10 +112,10 @@
   <text x="910" y="247" fill="#34D399" font-size="12">Live SSE Stream &amp; Dashboard</text>
 
   <rect x="872" y="313" width="280" height="175" rx="14" fill="#0F172A" stroke="#818CF8" stroke-width="1.5"/>
-  <text x="896" y="347" fill="#A5B4FC" font-size="13" font-weight="700" letter-spacing="0.06em">DISPATCH FEED (:3040)</text>
+  <text x="896" y="347" fill="#A5B4FC" font-size="13" font-weight="700" letter-spacing="0.06em">REMOTE RELAY (:4000)</text>
   <text x="896" y="369" fill="#94A3B8" font-size="12">Per-call url override target</text>
   <rect x="896" y="389" width="232" height="32" rx="6" fill="#1E293B"/>
-  <text x="910" y="410" fill="#E2E8F0" font-size="12">SQLite Persistence &amp; Feeds</text>
+  <text x="910" y="410" fill="#E2E8F0" font-size="12">Shared Team / VPS Instance</text>
   <rect x="896" y="431" width="232" height="32" rx="6" fill="#1E293B"/>
-  <text x="910" y="452" fill="#A5B4FC" font-size="12">Multi-Agent &amp; Git Channels</text>
+  <text x="910" y="452" fill="#A5B4FC" font-size="12">Bearer Auth &amp; Multi-Agent Sync</text>
 </svg>

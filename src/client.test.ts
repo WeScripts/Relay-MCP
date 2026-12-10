@@ -95,17 +95,17 @@ describe('RelayClient', () => {
       status: 'working',
       step: 1,
       text: '[Coder] Testing override',
-      url: 'http://localhost:3040/',
+      url: 'http://localhost:4000/',
     });
-    await client.getPosts({ limit: 5, url: 'http://localhost:3040' });
-    await client.health('http://localhost:3040');
+    await client.getPosts({ limit: 5, url: 'http://localhost:4000' });
+    await client.health('http://localhost:4000');
 
     const calls = (fetchMock as unknown as ReturnType<typeof vi.fn>).mock.calls;
-    expect(calls[0][0]).toBe('http://localhost:3040/api/posts');
-    expect(calls[1][0]).toBe('http://localhost:3040/api/posts?limit=5');
-    expect(calls[2][0]).toBe('http://localhost:3040/api/health');
+    expect(calls[0][0]).toBe('http://localhost:4000/api/posts');
+    expect(calls[1][0]).toBe('http://localhost:4000/api/posts?limit=5');
+    expect(calls[2][0]).toBe('http://localhost:4000/api/health');
 
-    await expect(client.health('ftp://localhost:3040')).rejects.toThrow('Unsupported Relay URL protocol');
+    await expect(client.health('ftp://localhost:4000')).rejects.toThrow('Unsupported Relay URL protocol');
     await expect(client.health('not-a-url')).rejects.toThrow('Invalid Relay URL');
   });
 });

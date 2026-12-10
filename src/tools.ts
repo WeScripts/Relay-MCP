@@ -24,7 +24,7 @@ const urlSchema = z
   .url()
   .optional()
   .describe(
-    'Optional Relay/Dispatch server URL override (e.g. "http://localhost:3040"). Defaults to RELAY_URL (http://localhost:3045).'
+    'Optional Relay server URL override (e.g. "http://localhost:4000"). Defaults to RELAY_URL (http://localhost:3045).'
   );
 
 function formatResult(data: unknown) {

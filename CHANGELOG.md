@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
-- Per-call `url` override parameter on all 6 MCP tools (`relay_step_start`, `relay_step_finish`, `relay_note`, `relay_waiting_user`, `relay_get_feed`, `relay_health`) with strict `http:`/`https:` validation in `RelayClient.resolveBaseUrl()`, enabling seamless routing to Dispatch (`http://localhost:3040`) or custom Relay instances without restarting the MCP server.
+- Per-call `url` override parameter on all 6 MCP tools (`relay_step_start`, `relay_step_finish`, `relay_note`, `relay_waiting_user`, `relay_get_feed`, `relay_health`) with strict `http:`/`https:` validation in `RelayClient.resolveBaseUrl()`, enabling seamless routing to secondary or remote Relay instances without restarting the MCP server.
 - Repository documentation suite: `docs/ARCHITECTURE.md`, `docs/images/` visuals, `.github/` CI workflow and issue/PR templates, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.editorconfig`, and `CHANGELOG.md`.
 
 ## [1.0.0] - 2026-12-10

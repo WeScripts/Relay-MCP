@@ -23,13 +23,22 @@ Relay Server (http://localhost:3045)
 
 ## 2. Prerequisites & Build
 
-1. Start your **Relay** server (default `http://localhost:3045`).
-2. Build `Relay-MCP`:
+1. Start your **[Relay](https://github.com/WeScripts/Relay)** server (default `http://localhost:3045`):
    ```bash
+   git clone https://github.com/WeScripts/Relay.git
+   cd Relay
+   npm install && npm run dev
+   ```
+   Open `http://localhost:3045` in your browser to watch the live SSE step journal, **Channel Runs**, and **Velocity** views.
+2. Build **Relay-MCP**:
+   ```bash
+   git clone https://github.com/WeScripts/Relay-MCP.git
+   cd Relay-MCP
    npm install
    npm run build
    ```
    This compiles TypeScript into `dist/index.js`.
+3. Connect **Relay-MCP** to your AI coding client (see Section 3 below) with `RELAY_URL=http://localhost:3045` (and `RELAY_API_KEY` if enabled on Relay). Every `relay_step_start`, `relay_note`, `relay_waiting_user`, and `relay_step_finish` call will now appear live in your Relay dashboard.
 
 ---
 
@@ -234,7 +243,7 @@ claude mcp add relay \
 | `relay_get_feed` | — | — | Query `GET /api/posts` by `agent`, `channel`, `status`, `limit` |
 | `relay_health` | — | — | Check `GET /api/health` on the configured `RELAY_URL` |
 
-> **Per-call `url` override:** All 6 tools accept an optional `url` parameter (e.g. `"http://localhost:3040"`) to route a single call to a different Relay or Dispatch server without restarting the MCP process. Only `http:` and `https:` URLs are permitted.
+> **Per-call `url` override:** All 6 tools accept an optional `url` parameter (e.g. `"http://localhost:4000"`) to route a single call to a different Relay server without restarting the MCP process. Only `http:` and `https:` URLs are permitted.
 
 ---
 
